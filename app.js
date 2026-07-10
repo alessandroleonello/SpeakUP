@@ -44,6 +44,12 @@ const TOPIC_ICONS = {
 
 const RANDOM_SEED = 'Surprise the student by initiating a discussion about a random, engaging, and creative topic of your choice. You can either introduce a creative role-play scenario (avoiding typical ones like restaurants or airports) or ask a thought-provoking, open-ended question about life, technology, travel, hobbies, or future goals. Act as an active conversation partner, be highly creative, and make sure to start the conversation with an open question to encourage them to speak.';
 
+const TRANSLATOR_TOPIC = {
+  id: 'translator',
+  name: 'Tradutor Inglês ➜ Português',
+  seed: 'translator'
+};
+
 const LEVEL_LABEL = {
   iniciante: 'Beginner level (A1-A2, use extremely simple vocabulary, basic grammar, and very short sentences)',
   intermediario: 'Intermediate level (B1-B2, use common everyday vocabulary, clear phrasing, and moderately short sentences)',
@@ -53,6 +59,7 @@ const LEVEL_LABEL = {
 /* ---------- Estado ---------- */
 const state = {
   user: null,
+  activity: 'chat',   // 'chat' | 'translator'
   mode: 'voice',
   level: 'iniciante',
   topic: null,
@@ -146,6 +153,33 @@ document.querySelectorAll('#mode-segmented .segmented-btn').forEach(btn => {
 });
 $('level-select').addEventListener('change', (e) => state.level = e.target.value);
 
+// Alternância de Atividade: Conversação vs Tradutor
+document.querySelectorAll('#activity-segmented .segmented-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#activity-segmented .segmented-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.activity = btn.dataset.activity;
+    updateHomeActivityUI();
+  });
+});
+
+function updateHomeActivityUI(){
+  const isChat = state.activity === 'chat';
+  
+  // Ocultar/exibir elementos do chat de conversação
+  $('level-picker-container').classList.toggle('hidden', !isChat);
+  $('btn-random-topic').classList.toggle('hidden', !isChat);
+  $('topics-section').classList.toggle('hidden', !isChat);
+  
+  // Exibir/ocultar a seção de setup do tradutor
+  $('translator-setup-section').classList.toggle('hidden', isChat);
+}
+
+// Inicializar botão de início do tradutor
+$('btn-start-translator').addEventListener('click', () => {
+  startConversation(TRANSLATOR_TOPIC);
+});
+
 function renderTopics(){
   const grid = $('topics-grid');
   grid.innerHTML = '';
@@ -224,9 +258,12 @@ async function startConversation(topic){
   disableChatInputs(false);
 
   $('chat-topic-title').textContent = topic.name;
-  $('chat-level-badge').textContent = LEVEL_LABEL[state.level];
+  
+  const isTranslator = topic.id === 'translator';
+  $('chat-level-badge').textContent = isTranslator ? 'Inglês ➜ Português' : LEVEL_LABEL[state.level];
   $('chat-messages').innerHTML = '';
   $('text-input').value = '';
+  $('text-input').placeholder = isTranslator ? 'Escreva uma frase em inglês para traduzir…' : 'Escreva sua resposta em inglês…';
   $('voice-transcript').textContent = 'Toque no microfone e fale em inglês…';
 
   const isVoice = state.mode === 'voice';
@@ -237,12 +274,22 @@ async function startConversation(topic){
   setTyping(true);
 
   try {
-    const aiTurn = await callAI([], topic, state.level);
-    setTyping(false);
-    renderAiMessage(aiTurn.reply_en, aiTurn.reply_pt || '');
-    pushModelMessage(aiTurn.reply_en, '', aiTurn.reply_pt || '');
-    if (state.audioOn) speak(aiTurn.reply_en);
-    await createConversationDoc(topic);
+    if (isTranslator) {
+      setTyping(false);
+      const welcomeEn = "Ready to translate! Write or speak in English.";
+      const welcomePt = "Pronto para traduzir! Escreva ou fale em inglês.";
+      renderAiMessage(welcomeEn, welcomePt);
+      pushModelMessage(welcomeEn, '', welcomePt);
+      if (state.audioOn) speak(welcomeEn);
+      await createConversationDoc(topic);
+    } else {
+      const aiTurn = await callAI([], topic, state.level);
+      setTyping(false);
+      renderAiMessage(aiTurn.reply_en, aiTurn.reply_pt || '');
+      pushModelMessage(aiTurn.reply_en, '', aiTurn.reply_pt || '');
+      if (state.audioOn) speak(aiTurn.reply_en);
+      await createConversationDoc(topic);
+    }
   } catch (err){
     setTyping(false);
     if (err.message === 'CONFIG_REQUIRED') {
@@ -355,9 +402,11 @@ function renderAiMessage(text, translation){
   let translationBtnHTML = '';
   let translationAreaHTML = '';
   
+  const isTranslator = state.topic && state.topic.id === 'translator';
+  
   if (translation) {
     translationBtnHTML = `
-      <button class="btn-translate-icon" title="Ver tradução">
+      <button class="btn-translate-icon ${isTranslator ? 'active' : ''}" title="${isTranslator ? 'Ocultar tradução' : 'Ver tradução'}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="10"></circle>
           <line x1="2" y1="12" x2="22" y2="12"></line>
@@ -366,7 +415,7 @@ function renderAiMessage(text, translation){
       </button>
     `;
     translationAreaHTML = `
-      <div class="translation-area hidden">
+      <div class="translation-area ${isTranslator ? '' : 'hidden'}">
         <p class="translation-text">${translation}</p>
       </div>
     `;
@@ -471,16 +520,24 @@ async function handleUserTurn(text){
     const aiTurn = await callAI(state.messages, state.topic, state.level);
     setTyping(false);
     
-    // 1. Exibe feedback de correção
-    renderFeedback(aiTurn.feedback_pt);
-    
-    // 2. Guarda o restante do turno da IA no estado para liberação posterior
-    state.pendingAiTurn = aiTurn;
-    state.pendingUserText = text;
-    
-    // 3. Exibe o botão de confirmação de leitura
-    renderCorrectionConfirmation();
-    
+    if (state.topic && state.topic.id === 'translator') {
+      renderFeedback(aiTurn.feedback_pt);
+      renderAiMessage(aiTurn.reply_en, aiTurn.reply_pt || '');
+      pushModelMessage(aiTurn.reply_en, aiTurn.feedback_pt, aiTurn.reply_pt || '');
+      if (state.audioOn) speak(aiTurn.reply_en);
+      await appendMessagesToConversation(text, aiTurn);
+      disableChatInputs(false);
+    } else {
+      // 1. Exibe feedback de correção
+      renderFeedback(aiTurn.feedback_pt);
+      
+      // 2. Guarda o restante do turno da IA no estado para liberação posterior
+      state.pendingAiTurn = aiTurn;
+      state.pendingUserText = text;
+      
+      // 3. Exibe o botão de confirmação de leitura
+      renderCorrectionConfirmation();
+    }
   } catch (err){
     setTyping(false);
     disableChatInputs(false);
@@ -741,6 +798,31 @@ function speak(text, btn = null, resumeFromIndex = 0){
    IA — chamada com fallback entre provedores
    ===================================================================== */
 function buildSystemPrompt(topic, level, isPronunciationCorrection, isDisagreement = false){
+  if (topic && topic.id === 'translator') {
+    let pronunciationRule = '';
+    if (isPronunciationCorrection) {
+      pronunciationRule = `
+- DICA DE PRONÚNCIA OBRIGATÓRIA: O usuário tentou falar esta frase por voz e o reconhecimento de voz transcreveu de forma incorreta ou ele teve dificuldade de pronúncia. Na propriedade "feedback_pt", você DEVE incluir dicas de pronúncia muito práticas em português para a frase ou palavras difíceis (ex: contrastes fonéticos como 'beach' vs 'bitch', posição dos lábios/língua, sílabas tônicas, etc.).`;
+    }
+    return `You are a strict, automatic English-to-Portuguese translation engine.
+CRITICAL RULE: Under NO circumstances should you reply, answer, or converse with the user's input. You must ONLY translate the user's input.
+If the user asks a question, do NOT answer it. Simply translate the question itself.
+For example, if the user input is "How are you?", do NOT reply "I am fine" in English or Portuguese. Instead, your output must translate that question directly:
+- "reply_pt": "Como você está?"
+- "reply_en": "How are you?" (or the corrected version of the question)
+- "feedback_pt": "" (or grammar correction tips if there was a grammar error)
+
+Your tasks:
+1. Translate the exact user's English sentence directly into natural, fluent Brazilian Portuguese. Put this direct translation in the "reply_pt" field.
+2. Analyze the user's English sentence for grammatical, spelling, or vocabulary errors.
+3. If there are mistakes in the user's English sentence, provide a short, constructive explanation in Brazilian Portuguese in the "feedback_pt" field. Otherwise, put an empty string "".
+4. Put the corrected version of the user's English sentence in the "reply_en" field. If the user's sentence was correct, put their original sentence in "reply_en".
+${pronunciationRule}
+
+You must always reply with ONLY a single valid JSON object and nothing else (no markdown, no code fences, no extra commentary), in this exact shape:
+{"feedback_pt": "string", "reply_en": "string", "reply_pt": "string"}`;
+  }
+
   let pronunciationRule = '';
   if (isPronunciationCorrection) {
     pronunciationRule = `
@@ -786,9 +868,23 @@ async function callAI(history, topic, level, isPronunciationCorrection = false, 
   }
 
   const systemPrompt = buildSystemPrompt(topic, level, isPronunciationCorrection, isDisagreement);
-  const contextMessages = history.length
-    ? history.map(m => ({ role: m.role, content: m.content }))
-    : [{ role: 'user', content: '(Start the conversation now, naturally, in character.)' }];
+  
+  const isTranslator = topic && topic.id === 'translator';
+  let lastUserContent = '';
+  if (isTranslator) {
+    for (let i = history.length - 1; i >= 0; i--) {
+      if (history[i].role === 'user') {
+        lastUserContent = history[i].content;
+        break;
+      }
+    }
+  }
+
+  const contextMessages = isTranslator
+    ? [{ role: 'user', content: lastUserContent }]
+    : (history.length
+        ? history.map(m => ({ role: m.role, content: m.content }))
+        : [{ role: 'user', content: '(Start the conversation now, naturally, in character.)' }]);
 
   const { provider, model, apiKey } = state.aiConfig;
   let res;

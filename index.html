@@ -77,6 +77,26 @@
       <p class="greeting-sub">Sobre o que você quer conversar hoje?</p>
     </section>
 
+    <!-- Seletor de Atividade: Conversação ou Tradutor -->
+    <section class="activity-section" style="margin-bottom: 20px; width: 100%;">
+      <div class="segmented" id="activity-segmented">
+        <button class="segmented-btn active" data-activity="chat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+          Conversação
+        </button>
+        <button class="segmented-btn" data-activity="translator">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+          Tradutor
+        </button>
+      </div>
+    </section>
+
     <section class="control-row">
       <div class="segmented" id="mode-segmented">
         <button class="segmented-btn" data-mode="text">
@@ -94,7 +114,7 @@
           Voz
         </button>
       </div>
-      <div class="level-picker">
+      <div class="level-picker" id="level-picker-container">
         <label for="level-select">Nível</label>
         <select id="level-select">
           <option value="iniciante" selected>Iniciante</option>
@@ -116,9 +136,30 @@
       Conversa aleatória — começar agora
     </button>
 
-    <section class="topics-section">
+    <section class="topics-section" id="topics-section">
       <h3 class="section-label">ou escolha um tema</h3>
       <div id="topics-grid" class="topics-grid"></div>
+    </section>
+
+    <!-- Seção de Setup do Tradutor (ocultada por padrão) -->
+    <section id="translator-setup-section" class="translator-setup-section hidden">
+      <div class="translator-card">
+        <div class="translator-card-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+        </div>
+        <h4>Fale ou digite em inglês</h4>
+        <p>Traduziremos instantaneamente para o português. Se você cometer deslizes na gramática do inglês, daremos dicas para você aprender e melhorar!</p>
+        <button id="btn-start-translator" class="btn btn-primary">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+          Começar a Traduzir
+        </button>
+      </div>
     </section>
 
     <section class="history-section">
