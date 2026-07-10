@@ -1703,3 +1703,18 @@ input:focus-visible {
   100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(225, 29, 72, 0); }
 }
 
+/* Mini-badge clicável para alternar direção do tradutor */
+.mini-badge.clickable {
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.25);
+  transition: var(--transition-smooth);
+}
+.mini-badge.clickable:hover {
+  background: rgba(255, 255, 255, 0.4);
+  transform: scale(1.03);
+}
+.mini-badge.clickable:active {
+  transform: scale(0.97);
+}
+
+

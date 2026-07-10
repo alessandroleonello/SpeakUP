@@ -60,6 +60,7 @@ const LEVEL_LABEL = {
 const state = {
   user: null,
   activity: 'chat',   // 'chat' | 'translator'
+  translatorDirection: 'en-pt', // 'en-pt' | 'pt-en'
   mode: 'unified',
   level: 'iniciante',
   topic: null,
@@ -173,6 +174,31 @@ $('btn-start-translator').addEventListener('click', () => {
   startConversation(TRANSLATOR_TOPIC);
 });
 
+// Alternar direção do tradutor ao clicar no badge
+$('chat-level-badge').addEventListener('click', () => {
+  if (state.topic && state.topic.id === 'translator' && !state.readOnly) {
+    state.translatorDirection = state.translatorDirection === 'en-pt' ? 'pt-en' : 'en-pt';
+    updateTranslatorDirectionUI();
+  }
+});
+
+function updateTranslatorDirectionUI() {
+  const isEnToPt = state.translatorDirection === 'en-pt';
+  
+  // Atualiza o texto do badge
+  $('chat-level-badge').textContent = isEnToPt ? 'Inglês ➜ Português' : 'Português ➜ Inglês';
+  
+  // Atualiza o placeholder do input
+  $('text-input').placeholder = isEnToPt 
+    ? 'Escreva ou fale em inglês para traduzir…' 
+    : 'Escreva ou fale em português para traduzir…';
+    
+  // Atualiza o idioma do reconhecimento de voz (STT) se ativo
+  if (recognizer) {
+    recognizer.lang = isEnToPt ? 'en-US' : 'pt-BR';
+  }
+}
+
 function renderTopics(){
   const grid = $('topics-grid');
   grid.innerHTML = '';
@@ -253,10 +279,18 @@ async function startConversation(topic){
   $('chat-topic-title').textContent = topic.name;
   
   const isTranslator = topic.id === 'translator';
-  $('chat-level-badge').textContent = isTranslator ? 'Inglês ➜ Português' : LEVEL_LABEL[state.level];
+  if (isTranslator) {
+    state.translatorDirection = 'en-pt';
+    $('chat-level-badge').classList.add('clickable');
+    updateTranslatorDirectionUI();
+  } else {
+    $('chat-level-badge').classList.remove('clickable');
+    $('chat-level-badge').textContent = LEVEL_LABEL[state.level];
+    $('text-input').placeholder = 'Escreva ou fale em inglês…';
+    if (recognizer) recognizer.lang = 'en-US';
+  }
   $('chat-messages').innerHTML = '';
   $('text-input').value = '';
-  $('text-input').placeholder = isTranslator ? 'Escreva ou fale em inglês para traduzir…' : 'Escreva ou fale em inglês…';
 
   $('input-bar-unified').classList.remove('hidden');
 
@@ -266,8 +300,8 @@ async function startConversation(topic){
   try {
     if (isTranslator) {
       setTyping(false);
-      const welcomeEn = "Ready to translate! Write or speak in English.";
-      const welcomePt = "Pronto para traduzir! Escreva ou fale em inglês.";
+      const welcomeEn = "Ready to translate! Write or speak in English (or tap 'English ➜ Portuguese' above to switch direction).";
+      const welcomePt = "Pronto para traduzir! Escreva ou fale em inglês (ou toque em 'Inglês ➜ Português' acima para mudar a direção).";
       renderAiMessage(welcomeEn, welcomePt);
       pushModelMessage(welcomeEn, '', welcomePt);
       if (state.audioOn) speak(welcomeEn);
@@ -615,7 +649,18 @@ function startVoiceRecording(){
   speechSynthesis.cancel();
   
   const input = $('text-input');
-  input.placeholder = 'Ouvindo sua voz... fale em inglês';
+  const isTranslator = state.topic && state.topic.id === 'translator';
+  const isEnToPt = state.translatorDirection === 'en-pt';
+  
+  if (isTranslator) {
+    input.placeholder = isEnToPt 
+      ? 'Ouvindo sua voz... fale em inglês' 
+      : 'Ouvindo sua voz... fale em português';
+    recognizer.lang = isEnToPt ? 'en-US' : 'pt-BR';
+  } else {
+    input.placeholder = 'Ouvindo sua voz... fale em inglês';
+    recognizer.lang = 'en-US';
+  }
   input.value = '';
   
   state.recognizing = true;
@@ -805,7 +850,26 @@ function buildSystemPrompt(topic, level, isPronunciationCorrection, isDisagreeme
       pronunciationRule = `
 - DICA DE PRONÚNCIA OBRIGATÓRIA: O usuário tentou falar esta frase por voz e o reconhecimento de voz transcreveu de forma incorreta ou ele teve dificuldade de pronúncia. Na propriedade "feedback_pt", você DEVE incluir dicas de pronúncia muito práticas em português para a frase ou palavras difíceis (ex: contrastes fonéticos como 'beach' vs 'bitch', posição dos lábios/língua, sílabas tônicas, etc.).`;
     }
-    return `You are a strict, automatic English-to-Portuguese translation engine.
+
+    if (state.translatorDirection === 'pt-en') {
+      return `You are a strict, automatic Portuguese-to-English translation engine.
+CRITICAL RULE: Under NO circumstances should you reply, answer, or converse with the user's input. You must ONLY translate the user's input.
+If the user asks a question, do NOT answer it. Simply translate the question itself.
+For example, if the user input is "Como você está?", do NOT reply "I am fine" in English or Portuguese. Instead, your output must translate that question directly:
+- "reply_en": "How are you?" (the direct translation to English)
+- "reply_pt": "Como você está?" (the original sentence in Portuguese)
+- "feedback_pt": "" (or tips about the translated English phrase)
+
+Your tasks:
+1. Translate the exact user's Portuguese sentence directly into natural, fluent English. Put this translation in the "reply_en" field.
+2. Put the user's original Portuguese sentence in the "reply_pt" field.
+3. If there are interesting grammar tips, alternative translations, or natural phrasing options in English, write a short, helpful explanation in Brazilian Portuguese in the "feedback_pt" field. Otherwise, put "".
+${pronunciationRule}
+
+You must always reply with ONLY a single valid JSON object and nothing else (no markdown, no code fences, no extra commentary), in this exact shape:
+{"feedback_pt": "string", "reply_en": "string", "reply_pt": "string"}`;
+    } else {
+      return `You are a strict, automatic English-to-Portuguese translation engine.
 CRITICAL RULE: Under NO circumstances should you reply, answer, or converse with the user's input. You must ONLY translate the user's input.
 If the user asks a question, do NOT answer it. Simply translate the question itself.
 For example, if the user input is "How are you?", do NOT reply "I am fine" in English or Portuguese. Instead, your output must translate that question directly:
@@ -822,6 +886,7 @@ ${pronunciationRule}
 
 You must always reply with ONLY a single valid JSON object and nothing else (no markdown, no code fences, no extra commentary), in this exact shape:
 {"feedback_pt": "string", "reply_en": "string", "reply_pt": "string"}`;
+    }
   }
 
   let pronunciationRule = '';
