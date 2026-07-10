@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>SpeakUp — Treine seu Inglês Falando</title>
+<meta name="description" content="Pratique conversação em inglês com feedback em português, na hora.">
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ======================= LOADING ======================= -->
+<div id="screen-loading" class="screen screen-center">
+  <div class="loader-mark">
+    <img src="logo.png" alt="SpeakUp Logo" width="64" height="64">
+  </div>
+  <p class="loader-text">carregando…</p>
+</div>
+
+<!-- ======================= LOGIN ======================= -->
+<div id="screen-login" class="screen screen-center hidden">
+  <div class="login-card">
+    <div class="brand-mark">
+      <img src="logo.png" alt="SpeakUp Logo" width="48" height="48">
+      <span class="brand-word">SpeakUp</span>
+    </div>
+    <h1 class="login-title">Fale inglês sem medo de errar.</h1>
+    <p class="login-sub">Converse com uma IA sobre temas do dia a dia. A correção vem sempre em português, na hora — como uma anotação de professor à margem do caderno.</p>
+
+    <ul class="login-points">
+      <li><span class="dot"></span>Modo texto ou modo voz</li>
+      <li><span class="dot"></span>Feedback em português a cada fala</li>
+      <li><span class="dot"></span>100% gratuito</li>
+    </ul>
+
+    <button id="btn-google-login" class="btn btn-primary btn-google">
+      <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20.4H24v7.2h11.3C33.7 32 29.3 35 24 35c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l5.1-5.1C34 5.6 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20c11 0 19.1-7.8 19.1-19.1 0-1.3-.1-2.4-.5-4.4z"/><path fill="#FF3D00" d="M6.3 14.7l6 4.4C13.9 15.2 18.6 12 24 12c3.1 0 5.8 1.1 8 3l5.1-5.1C34 5.6 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-1.7 13.5-4.7l-6.2-5.2C29.2 35.5 26.7 36 24 36c-5.2 0-9.6-3-11.4-7.5l-6.2 4.8C9.6 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20.4H24v7.2h11.3c-.8 2.2-2.2 4.1-4.1 5.5l6.2 5.2C40.6 35.6 44 30.4 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+      Entrar com o Google
+    </button>
+    <p class="login-fine">Usamos sua conta apenas para salvar seu progresso. Nada é publicado ou compartilhado.</p>
+  </div>
+</div>
+
+<!-- ======================= HOME ======================= -->
+<div id="screen-home" class="screen hidden">
+  <header class="app-header">
+    <div class="brand-mark small">
+      <img src="logo.png" alt="SpeakUp Logo" width="32" height="32">
+      <span class="brand-word small">SpeakUp</span>
+    </div>
+    <button id="btn-open-profile" class="avatar-btn" title="Perfil">
+      <img id="user-avatar" src="" alt="perfil">
+    </button>
+  </header>
+
+  <main class="home-main">
+    <div id="setup-warning-banner" class="warning-banner hidden">
+      <span class="warning-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/>
+          <line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+      </span>
+      <div class="warning-body">
+        <p class="warning-text">Configure sua chave de API nas configurações do perfil para começar a conversar!</p>
+        <button id="btn-banner-go-profile" class="warning-btn">Configurar agora</button>
+      </div>
+    </div>
+
+    <section class="greeting">
+      <h2 id="greeting-text">Olá!</h2>
+      <p class="greeting-sub">Sobre o que você quer conversar hoje?</p>
+    </section>
+
+    <section class="control-row">
+      <div class="segmented" id="mode-segmented">
+        <button class="segmented-btn" data-mode="text">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+          Texto
+        </button>
+        <button class="segmented-btn active" data-mode="voice">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" y1="19" x2="12" y2="22"/>
+          </svg>
+          Voz
+        </button>
+      </div>
+      <div class="level-picker">
+        <label for="level-select">Nível</label>
+        <select id="level-select">
+          <option value="iniciante" selected>Iniciante</option>
+          <option value="intermediario">Intermediário</option>
+          <option value="avancado">Avançado</option>
+        </select>
+      </div>
+    </section>
+
+    <button id="btn-random-topic" class="btn btn-random">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+        <circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/>
+        <circle cx="15.5" cy="8.5" r="1.5" fill="currentColor"/>
+        <circle cx="8.5" cy="15.5" r="1.5" fill="currentColor"/>
+        <circle cx="15.5" cy="15.5" r="1.5" fill="currentColor"/>
+        <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+      </svg>
+      Conversa aleatória — começar agora
+    </button>
+
+    <section class="topics-section">
+      <h3 class="section-label">ou escolha um tema</h3>
+      <div id="topics-grid" class="topics-grid"></div>
+    </section>
+
+    <section class="history-section">
+      <button id="btn-view-history" class="btn btn-ghost">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+        </svg>
+        Minhas conversas anteriores
+      </button>
+    </section>
+  </main>
+
+  <nav class="bottom-note">
+    <p>Errar faz parte. É assim que se aprende. 🌱</p>
+  </nav>
+</div>
+
+<!-- ======================= CHAT ======================= -->
+<div id="screen-chat" class="screen hidden">
+  <header class="chat-header">
+    <button id="btn-chat-back" class="icon-btn" aria-label="Voltar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+    </button>
+    <div class="chat-header-info">
+      <div class="chat-title-row">
+        <span id="chat-topic-title">Tema</span>
+        <button id="btn-edit-active-title" class="btn-edit-title-icon" title="Editar título da conversa">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+          </svg>
+        </button>
+      </div>
+      <span id="chat-level-badge" class="mini-badge">Iniciante</span>
+    </div>
+    <div class="chat-header-actions">
+      <button id="btn-toggle-audio" class="icon-btn" title="Ativar/desativar voz da IA">
+        <!-- Ícone Volume Ativo por padrão -->
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <div id="chat-messages" class="chat-messages"></div>
+
+  <div id="typing-indicator" class="typing-indicator hidden">
+    <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+  </div>
+
+  <!-- TEXT MODE INPUT -->
+  <div id="input-bar-text" class="input-bar">
+    <textarea id="text-input" rows="1" placeholder="Escreva sua resposta em inglês…"></textarea>
+    <button id="btn-send-text" class="send-btn" aria-label="Enviar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <line x1="22" y1="2" x2="11" y2="13"></line>
+        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+      </svg>
+    </button>
+  </div>
+
+  <!-- VOICE MODE INPUT -->
+  <div id="input-bar-voice" class="input-bar voice-bar hidden">
+    <p id="voice-transcript" class="voice-transcript">Toque no microfone e fale em inglês…</p>
+    <button id="btn-mic" class="mic-btn" aria-label="Gravar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+        <line x1="12" y1="19" x2="12" y2="22"/>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<!-- ======================= HISTORY ======================= -->
+<div id="screen-history" class="screen hidden">
+  <header class="chat-header">
+    <button id="btn-history-back" class="icon-btn" aria-label="Voltar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+    </button>
+    <div class="chat-header-info"><span>Minhas conversas</span></div>
+    <button id="btn-clear-history" class="icon-btn hidden" title="Apagar todas as conversas">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="3 6 5 6 21 6"></polyline>
+        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+        <line x1="10" y1="11" x2="10" y2="17"></line>
+        <line x1="14" y1="11" x2="14" y2="17"></line>
+      </svg>
+    </button>
+  </header>
+  <div id="history-list" class="history-list"></div>
+</div>
+
+<!-- ======================= PROFILE / SETTINGS ======================= -->
+<div id="screen-profile" class="screen hidden">
+  <header class="chat-header">
+    <button id="btn-profile-back" class="icon-btn" aria-label="Voltar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+    </button>
+    <div class="chat-header-info"><span>Perfil</span></div>
+    <span style="width:40px"></span>
+  </header>
+  <div class="profile-body">
+    <img id="profile-avatar" class="profile-avatar" src="" alt="perfil">
+    <h3 id="profile-name"></h3>
+    <p id="profile-email" class="profile-email"></p>
+
+    <div class="stats-row">
+      <div class="stat-card"><strong id="stat-conversations">0</strong><span>conversas</span></div>
+      <div class="stat-card"><strong id="stat-messages">0</strong><span>falas em inglês</span></div>
+    </div>
+
+    <!-- Seção de Configurações de IA -->
+    <div class="profile-settings-card">
+      <h4 class="settings-title">Configurações de IA</h4>
+      <p class="settings-desc">Escolha qual inteligência artificial quer usar e salve sua própria chave de API. Seus dados ficam salvos de forma segura em seu perfil do Google no app.</p>
+      
+      <div class="settings-group">
+        <label for="settings-ai-provider">Provedor de IA</label>
+        <select id="settings-ai-provider">
+          <option value="">Selecione um provedor...</option>
+          <option value="gemini">Google Gemini</option>
+          <option value="groq">Groq Cloud</option>
+          <option value="openai">OpenAI (ChatGPT)</option>
+        </select>
+      </div>
+
+      <div id="settings-ai-model-group" class="settings-group hidden">
+        <label for="settings-ai-model">Modelo</label>
+        <select id="settings-ai-model">
+          <!-- Gerado dinamicamente via JS -->
+        </select>
+      </div>
+
+      <div id="settings-ai-key-group" class="settings-group hidden">
+        <label for="settings-ai-key">Chave de API (API Key)</label>
+        <div class="input-password-wrapper">
+          <input type="password" id="settings-ai-key" placeholder="Cole sua API Key aqui...">
+          <button type="button" id="btn-toggle-key-visibility" class="toggle-password-btn" title="Mostrar/Ocultar Chave">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </button>
+        </div>
+        <p class="settings-help-text" id="settings-ai-help-link"></p>
+      </div>
+
+      <button id="btn-save-ai-settings" class="btn btn-primary" style="margin-top: 10px;" disabled>Salvar Configurações</button>
+      <div id="settings-status-msg" class="settings-status hidden"></div>
+    </div>
+
+    <!-- Estatísticas de Uso da IA -->
+    <div id="ai-usage-card" class="profile-settings-card hidden">
+      <h4 class="settings-title">Consumo de IA (Hoje)</h4>
+      <p class="settings-desc">Estimativa de uso da cota da IA nas últimas 24 horas.</p>
+      <div class="usage-stat-row">
+        <div class="usage-stat">
+          <span class="usage-label">Suas mensagens enviadas hoje:</span>
+          <strong id="usage-count" class="usage-value">0</strong>
+        </div>
+      </div>
+      <div id="usage-limits-box" class="usage-limits-box">
+        <!-- Renderizado dinamicamente via JS -->
+      </div>
+    </div>
+
+    <button id="btn-signout" class="btn btn-ghost danger">Sair da conta</button>
+  </div>
+</div>
+
+<!-- Feedback template (used via JS) -->
+<template id="tpl-feedback">
+  <div class="feedback-note">
+    <span class="feedback-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <path d="M12 20h9"></path>
+        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+      </svg>
+    </span>
+    <div class="feedback-body">
+      <span class="feedback-label">correção</span>
+      <p class="feedback-text"></p>
+    </div>
+  </div>
+</template>
+
+<!-- Firebase (compat SDK — simplest for a single-file style app) -->
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

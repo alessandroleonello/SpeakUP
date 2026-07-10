@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <!-- Bolha Brasil (Esquerda) -->
+  <circle cx="20" cy="20" r="11" stroke="#0D9488" stroke-width="2.5" stroke-linecap="round" />
+  <path d="M 12.2 27.8 L 6 34 L 16.5 30.5" stroke="#0D9488" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 20 16 L 24 20 L 20 24 L 16 20 Z" stroke="#D97706" stroke-width="2" stroke-linejoin="round" />
+
+  <!-- Bolha EUA (Direita) -->
+  <circle cx="28" cy="28" r="11" stroke="#1E3A8A" stroke-width="2.5" stroke-linecap="round" />
+  <path d="M 35.8 35.8 L 42 42 L 31.5 38.5" stroke="#1E3A8A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 28 23.5 L 29.3 26.5 L 32.3 26.5 L 30 28.5 L 31 31.5 L 28 29.8 L 25 31.5 L 26 28.5 L 23.7 26.5 L 26.7 26.5 Z" stroke="#E11D48" stroke-width="2" stroke-linejoin="round" />
+</svg>
