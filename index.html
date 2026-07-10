@@ -98,25 +98,9 @@
     </section>
 
     <section class="control-row">
-      <div class="segmented" id="mode-segmented">
-        <button class="segmented-btn" data-mode="text">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-          </svg>
-          Texto
-        </button>
-        <button class="segmented-btn active" data-mode="voice">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
-            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
-            <line x1="12" y1="19" x2="12" y2="22"/>
-          </svg>
-          Voz
-        </button>
-      </div>
-      <div class="level-picker" id="level-picker-container">
+      <div class="level-picker" id="level-picker-container" style="width: 100%;">
         <label for="level-select">Nível</label>
-        <select id="level-select">
+        <select id="level-select" style="width: 100%;">
           <option value="iniciante" selected>Iniciante</option>
           <option value="intermediario">Intermediário</option>
           <option value="avancado">Avançado</option>
@@ -215,25 +199,20 @@
     <span class="dot"></span><span class="dot"></span><span class="dot"></span>
   </div>
 
-  <!-- TEXT MODE INPUT -->
-  <div id="input-bar-text" class="input-bar">
-    <textarea id="text-input" rows="1" placeholder="Escreva sua resposta em inglês…"></textarea>
+  <!-- UNIFIED INPUT BAR (TEXT + VOICE) -->
+  <div id="input-bar-unified" class="input-bar">
+    <button id="btn-mic" class="mic-btn-small" aria-label="Gravar voz" title="Gravar voz">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+        <line x1="12" y1="19" x2="12" y2="22"/>
+      </svg>
+    </button>
+    <textarea id="text-input" rows="1" placeholder="Escreva ou fale em inglês…"></textarea>
     <button id="btn-send-text" class="send-btn" aria-label="Enviar">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
         <line x1="22" y1="2" x2="11" y2="13"></line>
         <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-      </svg>
-    </button>
-  </div>
-
-  <!-- VOICE MODE INPUT -->
-  <div id="input-bar-voice" class="input-bar voice-bar hidden">
-    <p id="voice-transcript" class="voice-transcript">Toque no microfone e fale em inglês…</p>
-    <button id="btn-mic" class="mic-btn" aria-label="Gravar">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
-        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
-        <line x1="12" y1="19" x2="12" y2="22"/>
       </svg>
     </button>
   </div>

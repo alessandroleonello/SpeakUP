@@ -60,7 +60,7 @@ const LEVEL_LABEL = {
 const state = {
   user: null,
   activity: 'chat',   // 'chat' | 'translator'
-  mode: 'voice',
+  mode: 'unified',
   level: 'iniciante',
   topic: null,
   conversationId: null,
@@ -143,14 +143,7 @@ async function ensureUserDoc(user){
 
 showScreen('loading');
 
-/* ---------- Home: modo / nível / temas ---------- */
-document.querySelectorAll('#mode-segmented .segmented-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('#mode-segmented .segmented-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    state.mode = btn.dataset.mode;
-  });
-});
+/* ---------- Home: nível e temas ---------- */
 $('level-select').addEventListener('change', (e) => state.level = e.target.value);
 
 // Alternância de Atividade: Conversação vs Tradutor
@@ -263,12 +256,9 @@ async function startConversation(topic){
   $('chat-level-badge').textContent = isTranslator ? 'Inglês ➜ Português' : LEVEL_LABEL[state.level];
   $('chat-messages').innerHTML = '';
   $('text-input').value = '';
-  $('text-input').placeholder = isTranslator ? 'Escreva uma frase em inglês para traduzir…' : 'Escreva sua resposta em inglês…';
-  $('voice-transcript').textContent = 'Toque no microfone e fale em inglês…';
+  $('text-input').placeholder = isTranslator ? 'Escreva ou fale em inglês para traduzir…' : 'Escreva ou fale em inglês…';
 
-  const isVoice = state.mode === 'voice';
-  $('input-bar-text').classList.toggle('hidden', isVoice);
-  $('input-bar-voice').classList.toggle('hidden', !isVoice);
+  $('input-bar-unified').classList.remove('hidden');
 
   showScreen('chat');
   setTyping(true);
@@ -313,7 +303,7 @@ function renderUserMessage(text, audioUrl){
   }
   
   let editBtnHTML = '';
-  if (state.mode === 'voice' && !state.readOnly) {
+  if (!state.readOnly) {
     editBtnHTML = `<button class="btn-edit-user-text" title="Corrigir o que eu quis falar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg></button>`;
   }
   
@@ -343,7 +333,7 @@ function renderUserMessage(text, audioUrl){
     });
   }
   
-  if (state.mode === 'voice' && !state.readOnly) {
+  if (!state.readOnly) {
     const editBtn = row.querySelector('.btn-edit-user-text');
     const viewDiv = row.querySelector('.user-message-view');
     const editDiv = row.querySelector('.user-message-edit');
@@ -569,13 +559,19 @@ if (SpeechRecognitionAPI){
   recognizer.onresult = (event) => {
     let transcript = '';
     for (let i = 0; i < event.results.length; i++) transcript += event.results[i][0].transcript;
-    $('voice-transcript').textContent = transcript;
+    const input = $('text-input');
+    input.value = transcript;
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 120) + 'px';
   };
   recognizer.onend = () => {
     state.recognizing = false;
     $('btn-mic').classList.remove('recording');
     $('btn-mic').innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>`;
     
+    const isTranslator = state.topic && state.topic.id === 'translator';
+    $('text-input').placeholder = isTranslator ? 'Escreva ou fale em inglês para traduzir…' : 'Escreva ou fale em inglês…';
+
     if (mediaRecorder && mediaRecorder.state !== 'inactive') {
       try { mediaRecorder.stop(); } catch(e) {}
     }
@@ -583,20 +579,21 @@ if (SpeechRecognitionAPI){
       audioStream.getTracks().forEach(track => track.stop());
     }
     
-    const finalText = $('voice-transcript').textContent.trim();
-    const isPlaceholder = finalText === 'Toque no microfone e fale em inglês…' || 
-                          finalText === 'Ouvindo…' || 
-                          finalText.startsWith('Gravando…');
-    if (finalText && !isPlaceholder){
+    const finalText = $('text-input').value.trim();
+    if (finalText){
+      $('text-input').value = '';
+      $('text-input').style.height = 'auto';
       handleUserTurn(finalText);
     }
-    $('voice-transcript').textContent = 'Toque no microfone e fale em inglês…';
   };
   recognizer.onerror = (e) => {
     state.recognizing = false;
     $('btn-mic').classList.remove('recording');
     $('btn-mic').innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>`;
     
+    const isTranslator = state.topic && state.topic.id === 'translator';
+    $('text-input').placeholder = isTranslator ? 'Escreva ou fale em inglês para traduzir…' : 'Escreva ou fale em inglês…';
+
     if (mediaRecorder && mediaRecorder.state !== 'inactive') {
       try { mediaRecorder.stop(); } catch(e) {}
     }
@@ -616,7 +613,11 @@ function startVoiceRecording(){
   if (state.recognizing) return;
   
   speechSynthesis.cancel();
-  $('voice-transcript').textContent = 'Gravando… Fale em inglês e toque no microfone para enviar.';
+  
+  const input = $('text-input');
+  input.placeholder = 'Ouvindo sua voz... fale em inglês';
+  input.value = '';
+  
   state.recognizing = true;
   $('btn-mic').classList.add('recording');
   $('btn-mic').innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2" ry="2"/></svg>`;
@@ -1149,8 +1150,7 @@ function openConversationReadOnly(data){
   $('chat-topic-title').textContent = data.topic;
   $('chat-level-badge').textContent = LEVEL_LABEL[data.level] || '';
   $('chat-messages').innerHTML = '';
-  $('input-bar-text').classList.add('hidden');
-  $('input-bar-voice').classList.add('hidden');
+  $('input-bar-unified').classList.add('hidden');
 
   (data.messages || []).forEach(m => {
     if (m.role === 'user') renderUserMessage(m.content);
@@ -1458,18 +1458,13 @@ $('btn-banner-go-profile').addEventListener('click', () => {
 function disableChatInputs(disabled){
   $('text-input').disabled = disabled;
   $('btn-send-text').disabled = disabled;
-  
-  const mic = $('btn-mic');
-  if (mic) {
-    mic.disabled = disabled;
-  }
+  $('btn-mic').disabled = disabled;
   
   if (disabled && state.recognizing && recognizer) {
     try { recognizer.stop(); } catch(e) {}
   }
   
-  $('input-bar-text').classList.toggle('disabled-bar', disabled);
-  $('input-bar-voice').classList.toggle('disabled-bar', disabled);
+  $('input-bar-unified').classList.toggle('disabled-bar', disabled);
 }
 
 function renderCorrectionConfirmation(){
@@ -1525,11 +1520,7 @@ function renderCorrectionConfirmation(){
       state.pendingAiTurn = null;
       state.pendingUserText = null;
       disableChatInputs(false);
-      if (state.mode === 'text') {
-        $('text-input').focus();
-      } else if (state.mode === 'voice') {
-        setTimeout(() => { startVoiceRecording(); }, 100);
-      }
+      $('text-input').focus();
     });
 
     row.querySelector('#btn-disagree-correction').addEventListener('click', () => {

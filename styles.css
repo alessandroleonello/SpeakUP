@@ -1659,3 +1659,47 @@ input:focus-visible {
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* =====================================================================
+   BARRA DE INPUT UNIFICADA E MIC INTEGRADO
+   ===================================================================== */
+.mic-btn-small {
+  background: var(--paper);
+  color: var(--ink-soft);
+  border: 1px solid var(--line);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: var(--transition-smooth);
+}
+.mic-btn-small:hover:not(:disabled) {
+  background: var(--line);
+  color: var(--ink);
+}
+.mic-btn-small:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.mic-btn-small svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  stroke-width: 2.2;
+}
+.mic-btn-small.recording {
+  background: var(--danger);
+  color: #FFFFFF;
+  border-color: var(--danger);
+  animation: pulse-mic 1.5s infinite;
+}
+
+@keyframes pulse-mic {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.4); }
+  70% { transform: scale(1.05); box-shadow: 0 0 0 8px rgba(225, 29, 72, 0); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(225, 29, 72, 0); }
+}
+
